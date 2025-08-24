@@ -5,11 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Models\Category;
 use Illuminate\Http\Request;
+use App\Http\Requests\StoreProductRequest;
+use App\Http\Requests\UpdateProductRequest;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Mail;
-use App\Jobs\SendReportJob;
-use App\Mail\ReportProductMail;
-use Illuminate\Support\Facades\Bus;
 
 class ProductController extends Controller
 {
@@ -32,18 +30,11 @@ class ProductController extends Controller
         return view("product.create", compact("categories"));
     }
 
-    public function store(Request $request)
+    public function store(StoreProductRequest $request)
     {
-        $validated = $request->validate([
-            "name" => "required|string",
-            "description" => "nullable|string",
-            "price" => "required|numeric",
-            "quantity" => "required|numeric",
-            "status" => "required",
-            "category_id" => "required",
-            "image" => "nullable|image|mimes:jpg,png",
+      
+        $validated = $request->validated();
 
-        ]);
         if ($request->hasFile("image")) {
             $validated["image"] = $request->file("image")->store("products", "public");
         }
@@ -65,17 +56,9 @@ class ProductController extends Controller
         return view("product.edit", compact("product", "categories", "id"));
     }
 
-    public function update(Request $request, $id)
+    public function update(UpdateProductRequest $request, $id)
     {
-        $validated = $request->validate([
-            "name" => "required|string",
-            "description" => "nullable|string",
-            "price" => "required|numeric",
-            "quantity" => "required|numeric",
-            "status" => "required",
-            "category_id" => "required",
-            "image" => "nullable|image|mimes:jpg,png",
-        ]);
+         $validated = $request->validated();
 
         if ($request->hasFile("image")) {
             if ($request->input('image') && Storage::disk("public")->exists($request->input('image'))) {
